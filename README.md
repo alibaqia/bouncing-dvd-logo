@@ -21,8 +21,8 @@ function step(state, bounds) {
   state.x += state.vx * STEP;
   state.y += state.vy * STEP;
 
-  const hitX = state.x <= 0 || state.x + state.w >= bounds.w;
-  const hitY = state.y <= 0 || state.y + state.h >= bounds.h;
+  const hitX = state.x <= 1 || state.x + state.w >= bounds.w - 1;
+  const hitY = state.y <= 1 || state.y + state.h >= bounds.h - 1;
 
   if (state.x <= 0) { state.x = -state.x; state.vx = Math.abs(state.vx); }
   if (state.x + state.w >= bounds.w) {
