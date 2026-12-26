@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bouncing DVD Logo Demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  a.full {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    color: #f2f2f5; background: rgba(22,23,31,.8); border: 1px solid rgba(255,255,255,.16);
+    padding: 10px 18px; border-radius: 999px; text-decoration: none;
+    font: 500 15px system-ui, sans-serif;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Bouncing DVD logo demo"></canvas>
+<a class="full" href="https://dvdscreensavers.com/">Full version: dvdscreensavers.com</a>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const COLOURS = ['#ff3b30','#ff9500','#ffd60a','#32d74b','#0a84ff','#bf5af2','#ff375f'];
+const STEP = 1 / 240;
+let W = 0, H = 0, colour = 0;
+const logo = { x: 80, y: 60, w: 180, h: 90, vx: 170, vy: 130 };
+
+function fit() {
+  W = canvas.width = innerWidth;
+  H = canvas.height = innerHeight;
+  logo.x = Math.min(logo.x, Math.max(0, W - logo.w));
+  logo.y = Math.min(logo.y, Math.max(0, H - logo.h));
+}
+addEventListener('resize', fit);
+fit();
+
+function step() {
+  logo.x += logo.vx * STEP;
+  logo.y += logo.vy * STEP;
+  let bounced = false;
+  if (logo.x <= 0) { logo.x = -logo.x; logo.vx = Math.abs(logo.vx); bounced = true; }
+  if (logo.x + logo.w >= W) {
+    logo.x = 2 * (W - logo.w) - logo.x;
+    logo.vx = -Math.abs(logo.vx); bounced = true;
+  }
+  if (logo.y <= 0) { logo.y = -logo.y; logo.vy = Math.abs(logo.vy); bounced = true; }
+  if (logo.y + logo.h >= H) {
+    logo.y = 2 * (H - logo.h) - logo.y;
+    logo.vy = -Math.abs(logo.vy); bounced = true;
+  }
+  if (bounced) colour = (colour + 1) % COLOURS.length;
+}
+
+function draw() {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = COLOURS[colour];
+  ctx.textAlign = 'center';
+  ctx.font = 'italic 900 64px Arial, sans-serif';
+  ctx.fillText('DVD', logo.x + logo.w / 2, logo.y + 58);
+  ctx.font = '700 17px Arial, sans-serif';
+  ctx.fillText('V I D E O', logo.x + logo.w / 2, logo.y + 84);
+}
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  acc += Math.min((now - last) / 1000, 0.25);
+  last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
